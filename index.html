@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111512">
+<meta name="description" content="Личный тренировочный дневник Мой спорт">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Мой спорт</title>
+<style>
+:root{--bg:#101411;--panel:#1a211c;--panel2:#222c25;--green:#39c66b;--green2:#238849;--text:#f2f7f3;--muted:#a4b1a7;--line:#303b33;--red:#f07878}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:86px}
+header{padding:22px 18px 14px;background:linear-gradient(145deg,#1a2a1e,#101411)}
+h1{font-size:27px;margin:0;letter-spacing:.4px}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+main{max-width:720px;margin:auto;padding:14px}
+h2{font-size:19px;margin:14px 0 10px}.sub{color:var(--muted);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.exercise{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:100px;text-align:left;color:var(--text);cursor:pointer}
+.exercise .emoji{font-size:25px;display:block;margin-bottom:7px}.exercise strong{display:block}.exercise small{color:var(--muted)}
+button,input,select{font:inherit}button{cursor:pointer}
+.primary{width:100%;border:0;border-radius:12px;background:var(--green);color:#07150b;font-weight:800;padding:13px 15px}
+.secondary{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 12px}
+.row{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
+input,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#111813;color:var(--text)}
+.field{flex:1;min-width:90px}
+.sets{display:grid;gap:8px;margin:10px 0}.set{display:grid;grid-template-columns:50px 1fr 1fr;gap:8px;align-items:center}
+.set span{color:var(--muted);font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#151c17;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));z-index:4}
+nav button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:5px;min-width:62px}
+nav button.active{color:var(--green)}nav .ico{display:block;font-size:19px;margin-bottom:2px}
+.hidden{display:none!important}.pill{display:inline-block;border-radius:99px;padding:4px 9px;background:#203b29;color:#8de6a8;font-size:12px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:var(--panel2);border-radius:12px;padding:11px}.stat b{font-size:22px;display:block}.stat small{color:var(--muted)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{background:var(--panel2);border:1px solid var(--line);border-radius:10px;text-align:center;padding:8px 1px;font-size:12px}.day.done{border-color:var(--green);background:#1c3925}.day strong{display:block;font-size:14px;margin-top:4px}
+.historyitem{border-bottom:1px solid var(--line);padding:10px 0}.historyitem:last-child{border:0}
+.timer{font-size:42px;font-weight:800;text-align:center;padding:15px;color:var(--green);font-variant-numeric:tabular-nums}
+.notice{font-size:12px;color:var(--muted);line-height:1.45}.danger{color:var(--red)}.bar{height:9px;background:#303b33;border-radius:9px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green);width:0}
+a{color:var(--green)}
+</style>
+</head>
+<body>
+<header><h1>МОЙ СПОРТ</h1><p>Твой личный путь к силе и гибкости</p></header>
+<main>
+<section id="home">
+  <div class="row"><h2>Твоя тренировка</h2><span class="pill">Максимум 3 подхода</span></div>
+  <div class="card">
+    <div class="row"><b id="todayLabel">Сегодня</b><span class="sub" id="weekCount">0 тренировок за неделю</span></div>
+    <div class="week" id="week"></div>
+  </div>
+  <h2>Выбери упражнение</h2>
+  <div class="grid" id="exerciseGrid"></div>
+  <div class="card">
+    <div class="row"><b>Тренировки за неделю</b><b id="homeTotal">0</b></div>
+    <div class="bar" style="margin-top:10px"><i id="homeBar"></i></div>
+    <p class="notice">Ориентир — 3 занятия в неделю. Отдых между силовыми тренировками важен.</p>
+  </div>
+</section>
+<section id="workout" class="hidden">
+  <div class="row"><h2 id="workoutTitle">Тренировка</h2><button class="secondary" onclick="showTab('home')">Назад</button></div>
+  <div class="card">
+    <div class="row"><span class="pill" id="typePill">Упражнение</span><span class="sub">Не более 3 подходов</span></div>
+    <p class="sub" id="exerciseHint"></p>
+    <label>Дата</label><input id="workDate" type="date">
+    <div id="sets" class="sets"></div>
+    <button class="secondary" id="addSet" onclick="addSet()">＋ Добавить подход</button>
+    <p class="notice">Можно выполнить 1, 2 или 3 подхода. Четвёртый добавить нельзя.</p>
+    <button class="primary" style="margin-top:12px" onclick="saveExercise()">Сохранить упражнение</button>
+  </div>
+  <div class="card">
+    <b>Таймер отдыха</b><div class="timer" id="timer">01:30</div>
+    <div class="row"><button class="secondary" onclick="setTimer(60)">1 мин</button><button class="secondary" onclick="setTimer(90)">1:30</button><button class="secondary" onclick="setTimer(120)">2 мин</button></div>
+    <div class="row" style="margin-top:10px"><button class="primary" onclick="toggleTimer()" id="timerBtn">Старт</button><button class="secondary" onclick="resetTimer()">Сброс</button></div>
+  </div>
+</section>
+<section id="diary" class="hidden">
+  <h2>Дневник тренировок</h2><div class="card" id="diaryList"></div>
+</section>
+<section id="progress" class="hidden">
+  <h2>Мой прогресс</h2>
+  <div class="statgrid">
+    <div class="stat"><b id="totalWorkouts">0</b><small>Тренировок</small></div>
+    <div class="stat"><b id="totalSets">0</b><small>Подходов</small></div>
+    <div class="stat"><b id="totalReps">0</b><small>Повторений</small></div>
+  </div>
+  <div class="card"><b>Активность за последние 7 дней</b><div id="progressWeek" class="week" style="margin-top:12px"></div></div>
+  <div class="card"><b>Результаты по упражнениям</b><div id="exerciseStats"></div></div>
+  <button class="secondary" onclick="exportData()">Скачать резервную копию</button>
+  <label class="sub">Восстановить копию</label><input type="file" accept="application/json" onchange="importData(event)">
+  <p class="notice">Данные хранятся в памяти браузера на этом телефоне. Резервная копия поможет перенести их или восстановить.</p>
+</section>
+<section id="calendar" class="hidden">
+  <h2>Календарь</h2><div class="card"><label>Выбери месяц</label><input type="month" id="monthPick" onchange="renderCalendar()"><div id="monthGrid" style="margin-top:12px"></div></div>
+  <div class="card"><b>План недели</b><p class="notice">Например: понедельник, среда и пятница — тренировки; остальные дни — восстановление или лёгкая прогулка.</p></div>
+</section>
+</main>
+<nav>
+<button class="active" data-tab="home" onclick="showTab('home')"><span class="ico">⌂</span>Главная</button>
+<button data-tab="calendar" onclick="showTab('calendar')"><span class="ico">▦</span>Календарь</button>
+<button data-tab="diary" onclick="showTab('diary')"><span class="ico">☷</span>Дневник</button>
+<button data-tab="progress" onclick="showTab('progress')"><span class="ico">↗</span>Прогресс</button>
+</nav>
+<script>
+const EX=[
+ {id:'pull',name:'Турник',emoji:'🏋️',unit:'повторений',hint:'Подтягивайся плавно. Если пока трудно — используй помощь ног или резинку.'},
+ {id:'dip',name:'Брусья',emoji:'🤸',unit:'повторений',hint:'Работай в комфортной амплитуде, не проваливай плечи слишком глубоко.'},
+ {id:'push',name:'Отжимания',emoji:'💪',unit:'повторений',hint:'Держи корпус ровно. При необходимости отжимайся от возвышения.'},
+ {id:'squat',name:'Приседания',emoji:'🦵',unit:'повторений',hint:'Контролируй движение, колени направляй по линии носков.'},
+ {id:'plank',name:'Планка',emoji:'⏱️',unit:'секунд',hint:'Сохраняй ровное положение корпуса и дыши спокойно.'},
+ {id:'split',name:'Растяжка на шпагат',emoji:'🧘',unit:'секунд',hint:'Растягивайся мягко, без пружинящих движений и боли. Не форсируй шпагат.'}
+];
+const KEY='moiSportDataV1';let data=load();let current=null;let setCount=1;let timerSeconds=90;let timerInterval=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{entries:[]}}catch(e){return {entries:[]}}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
+function dateKey(d=new Date()){return d.toISOString().slice(0,10)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(tab){['home','workout','diary','progress','calendar'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='diary')renderDiary();if(tab==='progress')renderProgress();if(tab==='calendar')renderCalendar()}
+function startExercise(id){current=EX.find(x=>x.id===id);setCount=1;document.getElementById('workoutTitle').textContent=current.name;document.getElementById('typePill').textContent=current.name;document.getElementById('exerciseHint').textContent=current.hint;document.getElementById('workDate').value=dateKey();renderSets();showTab('workout')}
+function renderSets(){let box=document.getElementById('sets');box.innerHTML='';for(let i=1;i<=setCount;i++){let div=document.createElement('div');div.className='set';div.innerHTML=`<span>Подход ${i}</span><input type="number" min="0" max="9999" inputmode="numeric" placeholder="${current.unit==='секунд'?'Секунды':'Повторения'}" aria-label="Результат подхода ${i}"><span>${current.unit}</span>`;box.appendChild(div)}document.getElementById('addSet').disabled=setCount>=3;document.getElementById('addSet').style.opacity=setCount>=3?'.45':'1'}
+function addSet(){if(setCount>=3)return;setCount++;renderSets()}
+function saveExercise(){let vals=[...document.querySelectorAll('#sets input')].map(x=>Math.max(0,Number(x.value)||0));if(vals.every(x=>x===0)){alert('Запиши хотя бы один результат.');return}data.entries.push({id:Date.now(),date:document.getElementById('workDate').value||dateKey(),exercise:current.id,values:vals});persist();alert('Упражнение сохранено!');showTab('home');renderHome()}
+function weekDates(){let now=new Date(),arr=[];for(let i=6;i>=0;i--){let d=new Date(now);d.setDate(now.getDate()-i);arr.push(d)}return arr}
+function renderWeek(elId){let el=document.getElementById(elId);el.innerHTML='';weekDates().forEach(d=>{let key=dateKey(d),done=data.entries.some(e=>e.date===key),div=document.createElement('div');div.className='day'+(done?' done':'');div.innerHTML=`${['Вс','Пн','Вт','Ср','Чт','Пт','Сб'][d.getDay()]}<strong>${d.getDate()}</strong>${done?'✓':''}`;el.appendChild(div)})}
+function renderHome(){let today=new Date();document.getElementById('todayLabel').textContent=today.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});document.getElementById('exerciseGrid').innerHTML=EX.map(x=>`<button class="exercise" onclick="startExercise('${x.id}')"><span class="emoji">${x.emoji}</span><strong>${x.name}</strong><small>До 3 подходов</small></button>`).join('');let week=weekDates(),days=new Set(data.entries.filter(e=>week.some(d=>dateKey(d)===e.date)).map(e=>e.date)).size;document.getElementById('weekCount').textContent=days+' активных дней';document.getElementById('homeTotal').textContent=days+'/3';document.getElementById('homeBar').style.width=Math.min(100,days/3*100)+'%';renderWeek('week')}
+function renderDiary(){let el=document.getElementById('diaryList');if(!data.entries.length){el.innerHTML='<p class="sub">Пока записей нет. Выбери упражнение на главной странице и сохрани результат.</p>';return}el.innerHTML=[...data.entries].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).map(e=>{let x=EX.find(z=>z.id===e.exercise);return `<div class="historyitem"><div class="row"><b>${x.emoji} ${x.name}</b><span class="sub">${e.date}</span></div><div class="sub">${e.values.length} подход(а): ${e.values.join(' / ')} ${x.unit}</div><button class="secondary" style="margin-top:7px;padding:6px 9px;font-size:12px" onclick="deleteEntry(${e.id})">Удалить запись</button></div>`}).join('')}
+function deleteEntry(id){if(confirm('Удалить эту запись?')){data.entries=data.entries.filter(e=>e.id!==id);persist();renderDiary()}}
+function renderProgress(){let sets=0,reps=0;data.entries.forEach(e=>{sets+=e.values.length;reps+=e.values.reduce((a,b)=>a+b,0)});document.getElementById('totalWorkouts').textContent=new Set(data.entries.map(e=>e.date)).size;document.getElementById('totalSets').textContent=sets;document.getElementById('totalReps').textContent=reps;renderWeek('progressWeek');document.getElementById('exerciseStats').innerHTML=EX.map(x=>{let es=data.entries.filter(e=>e.exercise===x.id),total=es.reduce((s,e)=>s+e.values.reduce((a,b)=>a+b,0),0);return `<div class="historyitem"><div class="row"><b>${x.emoji} ${x.name}</b><span>${total} ${x.unit}</span></div><div class="sub">${es.length} сохранённых тренировок</div></div>`}).join('')}
+function renderCalendar(){let input=document.getElementById('monthPick');if(!input.value)input.value=new Date().toISOString().slice(0,7);let [y,m]=input.value.split('-').map(Number),first=new Date(y,m-1,1),last=new Date(y,m,0),offset=(first.getDay()+6)%7;let html='<div class="week">'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(x=>`<div class="day"><b>${x}</b></div>`).join('');for(let i=0;i<offset;i++)html+='<div></div>';for(let n=1;n<=last.getDate();n++){let key=`${y}-${String(m).padStart(2,'0')}-${String(n).padStart(2,'0')}`,done=data.entries.some(e=>e.date===key);html+=`<div class="day ${done?'done':''}">${n}${done?'<strong>✓</strong>':''}</div>`}document.getElementById('monthGrid').innerHTML=html+'</div>'}
+function setTimer(s){timerSeconds=s;renderTimer();stopTimer()}
+function renderTimer(){let m=Math.floor(timerSeconds/60),s=timerSeconds%60;document.getElementById('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+function toggleTimer(){if(timerInterval){stopTimer();return}document.getElementById('timerBtn').textContent='Пауза';timerInterval=setInterval(()=>{timerSeconds--;renderTimer();if(timerSeconds<=0){stopTimer();if(navigator.vibrate)navigator.vibrate([200,100,200]);alert('Время отдыха закончилось!')}},1000)}
+function stopTimer(){if(timerInterval)clearInterval(timerInterval);timerInterval=null;document.getElementById('timerBtn').textContent='Старт'}
+function resetTimer(){stopTimer();timerSeconds=90;renderTimer()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moi-sport-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.entries))throw Error();if(confirm('Заменить текущие записи данными из копии?')){data=x;persist();renderProgress();alert('Копия восстановлена')}}catch(e){alert('Не удалось прочитать файл копии.')}};r.readAsText(f)}
+renderHome();renderTimer();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>

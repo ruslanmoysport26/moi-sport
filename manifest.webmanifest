@@ -1,0 +1,10 @@
+{
+  "name": "Мой спорт",
+  "short_name": "Мой спорт",
+  "lang": "ru",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101411",
+  "theme_color": "#111512",
+  "description": "Личный тренировочный дневник"
+}
